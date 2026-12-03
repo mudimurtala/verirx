@@ -5,7 +5,7 @@ import { btnOutline, btnSizes } from "@/lib/button-styles";
 
 const navLinks = [
   { to: "/", label: "Home" },
-  { to: "/register", label: "Register Batch" },
+  { to: "/register", label: "Manufacturer demo" },
   { to: "/verify", label: "Verify" },
 ] as const;
 
@@ -33,9 +33,12 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <Link to="/verify" className={`hidden ${btnOutline} ${btnSizes.sm} md:inline-flex`}>
-          Verify a product
-        </Link>
+        {/* Wrapped so "hidden" isn't overridden by the button's own inline-flex on phones */}
+        <div className="hidden md:block">
+          <Link to="/verify" className={`${btnOutline} ${btnSizes.sm}`}>
+            Verify a product
+          </Link>
+        </div>
 
         <button
           type="button"

@@ -7,6 +7,8 @@ Newest first. One entry per working session: what changed, what was decided, whe
 - Working on a long-lived `dev` branch from now on; `main` only gets merges at milestones so Netlify builds (about 15 credits each) stay rare.
 - Firestore rules now live in Git (`firestore.rules`, `firebase.json`, `.firebaserc`). Deny by default; legacy `batches` is read-only.
 - Register page replaced with a "manufacturer demo paused" notice. The old flow stays in `src/components/register-flow.client.tsx` for reference.
+- Mobile pass at 360px on home, register and verify: no sideways scroll on any page. Fixed the header "Verify a product" button that crowded the menu on phones (its `inline-flex` overrode `hidden`), full-width stacked buttons on the register page, footer email on one line, padding on the copyright line. Footer tagline and nav label updated for the new direction.
+- Netlify branch deploys and deploy previews set to None, so only `main` builds.
 
 ## 2026-12-03 (step 1)
 

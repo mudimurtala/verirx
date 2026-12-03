@@ -28,9 +28,9 @@ function RegisterPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-6 py-16">
-        <h1 className="text-4xl font-bold">Manufacturer demo paused</h1>
-        <div className="mt-8 rounded-3xl border border-border bg-surface/60 p-6 sm:p-8">
+      <main className="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+        <h1 className="text-3xl font-bold sm:text-4xl">Manufacturer demo paused</h1>
+        <div className="mt-8 rounded-3xl border border-border bg-surface/60 p-5 sm:p-8">
           <p className="text-base">
             This page let manufacturers record a drug batch on Solana. It was the first version of
             VeriRx, built for the MLH x Solana microgrant.
@@ -43,10 +43,10 @@ function RegisterPage() {
           <p className="mt-4 text-sm text-muted-foreground">
             Batches registered during the demo can still be checked on the verify page.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
               to="/verify"
-              className={`${btnSolid} ${btnSizes.md}`}
+              className={`${btnSolid} ${btnSizes.md} w-full sm:w-auto`}
             >
               Verify a demo batch
             </Link>
@@ -54,9 +54,9 @@ function RegisterPage() {
               href="https://github.com/mudimurtala/verirx"
               target="_blank"
               rel="noopener noreferrer"
-              className={`${btnGhost} ${btnSizes.md}`}
+              className={`${btnGhost} ${btnSizes.md} w-full sm:w-auto`}
             >
-              Follow the build on GitHub
+              Follow on GitHub
             </a>
           </div>
         </div>

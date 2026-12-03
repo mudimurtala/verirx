@@ -8,16 +8,16 @@ export function SiteFooter() {
         <div className="col-span-2 min-w-0">
           <BrandLogo size="lg" />
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">
-            Drug batch authenticity, recorded on Solana. Register once, verify anywhere, forever.
+            Making sure NAFDAC drug recalls reach the shelf, with a public record on Solana.
           </p>
         </div>
-        <div className="min-w-0">
+        <div className="col-span-2 min-w-0 sm:col-span-1">
           <p className="text-sm font-semibold">Contact</p>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li>
               <a
                 href="mailto:ibnmuhyideen95@gmail.com"
-                className="text-xs break-words transition-colors hover:text-accent sm:text-sm"
+                className="break-all transition-colors hover:text-accent"
               >
                 ibnmuhyideen95@gmail.com
               </a>
@@ -41,7 +41,7 @@ export function SiteFooter() {
             </li>
           </ul>
         </div>
-        <div className="min-w-0">
+        <div className="col-span-2 min-w-0 sm:col-span-1">
           <p className="text-sm font-semibold">Resources</p>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li>
@@ -67,7 +67,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-border/70 py-6 text-center text-xs text-muted-foreground">
+      <div className="border-t border-border/70 px-6 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} VeriRx. Running on Solana Devnet, not yet on Mainnet.
       </div>
     </footer>
