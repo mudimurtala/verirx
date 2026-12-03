@@ -2,7 +2,13 @@
 
 Newest first. One entry per working session: what changed, what was decided, where things stopped.
 
-## 2026-12-03
+## 2026-12-03 (step 2)
+
+- Working on a long-lived `dev` branch from now on; `main` only gets merges at milestones so Netlify builds (about 15 credits each) stay rare.
+- Firestore rules now live in Git (`firestore.rules`, `firebase.json`, `.firebaserc`). Deny by default; legacy `batches` is read-only.
+- Register page replaced with a "manufacturer demo paused" notice. The old flow stays in `src/components/register-flow.client.tsx` for reference.
+
+## 2026-12-03 (step 1)
 
 - Week 1 started (2 days later than planned; the plan shifts by 2 days and the Dec 31 deadline stays).
 - Added AGENTS.md, CLAUDE.md, ADRs 0001 to 0008 and this log.
@@ -20,9 +26,11 @@ Newest first. One entry per working session: what changed, what was decided, whe
 
 ## Open items
 
-- [ ] Move Firestore rules into Git and lock writes on `batches`
+- [x] Move Firestore rules into Git and lock writes on `batches`
 - [ ] Register the VeriRx WhatsApp number and submit 3 templates
 - [ ] Field check of 8 to 10 more packs at a pharmacy
 - [ ] Build `src/core` with Vitest tests (Lofnac as test case one)
 - [ ] Remove leftover `src/lib/lovable-error-reporting.ts`
+- [ ] Landing page shows Lovable placeholder stats (for example "128K batches registered") and the old manufacturer story; rewrite it for the recall direction with real numbers only
+- [ ] `package-lock.json` is out of sync with `package.json` (`npm ci` fails: missing @emnapi/runtime); run `npm install` and commit the lockfile
 - [ ] Confirm Netlify free plan supports scheduled functions with the current billing setup
