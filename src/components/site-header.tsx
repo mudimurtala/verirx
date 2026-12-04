@@ -5,8 +5,9 @@ import { btnOutline, btnSizes } from "@/lib/button-styles";
 
 const navLinks = [
   { to: "/", label: "Home" },
-  { to: "/register", label: "Manufacturer demo" },
   { to: "/verify", label: "Verify" },
+  { to: "/shop", label: "For shops" },
+  { to: "/register", label: "Manufacturer demo" },
 ] as const;
 
 export function SiteHeader() {
@@ -48,9 +49,15 @@ export function SiteHeader() {
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-foreground md:hidden"
         >
           <span className="relative block h-3.5 w-4">
-            <span className={`absolute left-0 h-0.5 w-4 bg-current transition-all ${open ? "top-1.5 rotate-45" : "top-0"}`} />
-            <span className={`absolute left-0 top-1.5 h-0.5 w-4 bg-current transition-opacity ${open ? "opacity-0" : "opacity-100"}`} />
-            <span className={`absolute left-0 h-0.5 w-4 bg-current transition-all ${open ? "top-1.5 -rotate-45" : "top-3"}`} />
+            <span
+              className={`absolute left-0 h-0.5 w-4 bg-current transition-all ${open ? "top-1.5 rotate-45" : "top-0"}`}
+            />
+            <span
+              className={`absolute left-0 top-1.5 h-0.5 w-4 bg-current transition-opacity ${open ? "opacity-0" : "opacity-100"}`}
+            />
+            <span
+              className={`absolute left-0 h-0.5 w-4 bg-current transition-all ${open ? "top-1.5 -rotate-45" : "top-3"}`}
+            />
           </span>
         </button>
 

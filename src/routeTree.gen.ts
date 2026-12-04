@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SigninRouteImport } from './routes/signin'
+import { Route as SigninCompleteRouteImport } from './routes/signin-complete'
 import { Route as VerifyRouteImport } from './routes/verify'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +26,21 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SigninCompleteRoute = SigninCompleteRouteImport.update({
+  id: '/signin-complete',
+  path: '/signin-complete',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerifyRoute = VerifyRouteImport.update({
   id: '/verify',
   path: '/verify',
@@ -32,30 +50,50 @@ const VerifyRoute = VerifyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/signin': typeof SigninRoute
+  '/signin-complete': typeof SigninCompleteRoute
   '/verify': typeof VerifyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/signin': typeof SigninRoute
+  '/signin-complete': typeof SigninCompleteRoute
   '/verify': typeof VerifyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/signin': typeof SigninRoute
+  '/signin-complete': typeof SigninCompleteRoute
   '/verify': typeof VerifyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/register' | '/verify'
+  fullPaths:
+    '/' | '/register' | '/shop' | '/signin' | '/signin-complete' | '/verify'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/register' | '/verify'
-  id: '__root__' | '/' | '/register' | '/verify'
+  to: '/' | '/register' | '/shop' | '/signin' | '/signin-complete' | '/verify'
+  id:
+    | '__root__'
+    | '/'
+    | '/register'
+    | '/shop'
+    | '/signin'
+    | '/signin-complete'
+    | '/verify'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   RegisterRoute: typeof RegisterRoute
+  ShopRoute: typeof ShopRoute
+  SigninRoute: typeof SigninRoute
+  SigninCompleteRoute: typeof SigninCompleteRoute
   VerifyRoute: typeof VerifyRoute
 }
 
@@ -75,6 +113,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin-complete': {
+      id: '/signin-complete'
+      path: '/signin-complete'
+      fullPath: '/signin-complete'
+      preLoaderRoute: typeof SigninCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify': {
       id: '/verify'
       path: '/verify'
@@ -88,6 +147,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   RegisterRoute: RegisterRoute,
+  ShopRoute: ShopRoute,
+  SigninRoute: SigninRoute,
+  SigninCompleteRoute: SigninCompleteRoute,
   VerifyRoute: VerifyRoute,
 }
 export const routeTree = rootRouteImport

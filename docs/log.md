@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session: what changed, what was decided, where things stopped.
 
+## 2026-12-04 (week 2, step 1: sign-in and shop setup)
+
+- Shop sign-in with an email link (`/signin`, `/signin-complete`), no passwords. Uses Firebase Auth; the email is remembered on the device so the link finishes in one tap.
+- `/shop`: create your shop (name, type, optional licence number, address, LGA, state, WhatsApp number) or see its summary and verification status. "For shops" added to the menu.
+- Shop rules live in `src/core/shop.ts` (zod, 8 new tests, 33 in total) and are enforced again in `firestore.rules`: a signed-in user can create exactly one shop, owned by them, always unverified, written together with its owner record and the user's pointer in one batch. Nobody can join an existing shop, edit it from the browser, or mark it verified.
+- Firestore rule tests in `tests/rules/` (12 cases) run against the local emulator with `npm run test:rules` (needs Java and the Firebase CLI). They couldn't run in the build workspace because the emulator download is blocked there.
+
 ## 2026-12-04
 
 - WhatsApp: new VeriRx business portfolio and Meta app with the test number; Hello World test message received. Submitted `recall_alert_v1` and `recall_reminder_v1` (Utility, English). The authentication template was refused on the unverified test account, so sign-in now starts from the shop's side (ADR 0007 amended).
@@ -39,6 +46,8 @@ Newest first. One entry per working session: what changed, what was decided, whe
 - [ ] Check that `recall_alert_v1` and `recall_reminder_v1` are approved
 - [ ] Field check of 8 to 10 more packs at a pharmacy
 - [x] Build `src/core` with Vitest tests (Lofnac as test case one)
+- [ ] 63 npm audit warnings from packages the starter template brought in; review in one focused step before the January pilot (never `npm audit fix --force`)
+- [ ] Old home page and root layout have prettier formatting warnings (`npm run lint`); fix when the landing page is rewritten
 - [ ] Remove leftover `src/lib/lovable-error-reporting.ts`
 - [ ] Landing page shows Lovable placeholder stats (for example "128K batches registered") and the old manufacturer story; rewrite it for the recall direction with real numbers only
 - [x] `package-lock.json` back in sync (`npm ci` works)

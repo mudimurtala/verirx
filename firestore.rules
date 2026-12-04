@@ -3,10 +3,31 @@ rules_version = '2';
 // VeriRx Firestore security rules.
 // Deny by default. Every collection must be opened here on purpose.
 // Deploy with: firebase deploy --only firestore:rules
+// Test with:   npm run test:rules
 // Never edit rules only in the Firebase console (ADR 0004).
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function shopPath(shopId) {
+      return /databases/$(database)/documents/shops/$(shopId);
+    }
+
+    function memberPath(shopId, uid) {
+      return /databases/$(database)/documents/shops/$(shopId)/members/$(uid);
+    }
+
+    function isMember(shopId) {
+      return signedIn() && exists(memberPath(shopId, request.auth.uid));
+    }
+
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
 
     // Legacy demo index from the grant application (ADR 0001).
     // Anyone can still read the demo batches on the verify page.
@@ -14,6 +35,62 @@ service cloud.firestore {
     match /batches/{batchId} {
       allow read: if true;
       allow write: if false;
+    }
+
+    // Points a signed-in user to their shop. Created once, in the same
+    // batch as the shop itself, and never changed from the browser.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['shopId', 'createdAt'])
+        && request.resource.data.shopId is string
+        && request.resource.data.createdAt == request.time
+        && getAfter(shopPath(request.resource.data.shopId)).data.ownerUid == uid;
+      allow update, delete: if false;
+    }
+
+    match /shops/{shopId} {
+      // A new shop is always unverified and owned by the person creating it.
+      // Verification is only ever set by the server (Admin SDK).
+      function validNewShop() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name', 'type', 'licenceNo', 'address', 'lga', 'state',
+                                 'whatsapp', 'language', 'ownerUid', 'verification', 'createdAt'])
+          && d.keys().hasAll(['name', 'type', 'licenceNo', 'address', 'lga', 'state',
+                              'whatsapp', 'language', 'ownerUid', 'verification', 'createdAt'])
+          && text(d.name, 2, 80)
+          && d.type in ['pharmacy', 'ppmv', 'hospital']
+          && (d.licenceNo == '' || text(d.licenceNo, 3, 40))
+          && text(d.address, 5, 200)
+          && text(d.lga, 2, 60)
+          && text(d.state, 2, 40)
+          && d.whatsapp is string && d.whatsapp.matches('[+]234[789][01][0-9]{8}')
+          && d.language in ['en', 'yo', 'ha']
+          && d.ownerUid == request.auth.uid
+          && d.verification == {'status': 'unverified'}
+          && d.createdAt == request.time;
+      }
+
+      allow read: if isMember(shopId);
+      allow create: if signedIn()
+        && validNewShop()
+        && getAfter(memberPath(shopId, request.auth.uid)).data.role == 'owner';
+      allow update, delete: if false;
+
+      match /members/{uid} {
+        allow read: if isMember(shopId);
+        // Only the creator, only as owner, and only while the shop is being
+        // created in the same batch. Nobody can add themselves to an existing shop.
+        allow create: if signedIn()
+          && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['role', 'addedAt'])
+          && request.resource.data.role == 'owner'
+          && request.resource.data.addedAt == request.time
+          && !exists(shopPath(shopId))
+          && getAfter(shopPath(shopId)).data.ownerUid == request.auth.uid;
+        allow update, delete: if false;
+      }
     }
 
     // Everything else is closed until a later step opens it with care.

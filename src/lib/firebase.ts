@@ -11,6 +11,6 @@ const firebaseConfig = {
 };
 
 // Guard against re-initializing on hot-reload during development.
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
