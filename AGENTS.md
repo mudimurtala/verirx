@@ -34,9 +34,10 @@ npm ci            # install exactly what the lockfile says
 npm run dev       # local dev server
 npm run build     # production build (run before every push)
 npm run lint      # eslint
+npm test          # Vitest, core tests (src/**/*.test.ts)
 ```
 
-Tests (Vitest) arrive with `src/core` in week 1. From then on: `npm test`.
+Run `npm test` and `npm run build` before every push.
 
 ## Layout
 
@@ -45,7 +46,7 @@ src/
   routes/          pages (index, register = legacy, verify = legacy)
   components/      UI; *.client.tsx files are browser-only (wallet code)
   lib/             firebase, solana-memo, batch-index (legacy demo)
-  core/            (planned) pure TypeScript domain logic, no infrastructure imports
+  core/            pure TypeScript domain logic (GS1, dates, identifiers, matcher, ports); tests in core/__tests__
 netlify/functions/ (planned) API, webhook, feed poller, outbox worker
 programs/          (planned) Anchor program verirx_registry
 docs/

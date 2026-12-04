@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session: what changed, what was decided, where things stopped.
 
+## 2026-12-04
+
+- WhatsApp: new VeriRx business portfolio and Meta app with the test number; Hello World test message received. Submitted `recall_alert_v1` and `recall_reminder_v1` (Utility, English). The authentication template was refused on the unverified test account, so sign-in now starts from the shop's side (ADR 0007 amended).
+- Built `src/core`: GTIN check digits, GS1 DataMatrix parser, printed date reader (Nigerian day-first formats), batch and NAFDAC number normalising, product name keys, the matcher with exact, strong and possible confidence, and the ports (interfaces). 25 Vitest tests, using the real Lofnac and Vatem-DS packs as test cases.
+- Added Vitest 5 (`npm test`), with its own `vitest.config.ts` so tests don't load the TanStack Start or Netlify plugins. Lockfile regenerated, `npm ci` works again.
+
 ## 2026-12-03 (step 2)
 
 - Working on a long-lived `dev` branch from now on; `main` only gets merges at milestones so Netlify builds (about 15 credits each) stay rare.
@@ -29,10 +35,11 @@ Newest first. One entry per working session: what changed, what was decided, whe
 ## Open items
 
 - [x] Move Firestore rules into Git and lock writes on `batches`
-- [ ] Register the VeriRx WhatsApp number and submit 3 templates
+- [x] VeriRx WhatsApp test number set up; alert and reminder templates submitted (sign-in template not possible on the test account, see ADR 0007)
+- [ ] Check that `recall_alert_v1` and `recall_reminder_v1` are approved
 - [ ] Field check of 8 to 10 more packs at a pharmacy
-- [ ] Build `src/core` with Vitest tests (Lofnac as test case one)
+- [x] Build `src/core` with Vitest tests (Lofnac as test case one)
 - [ ] Remove leftover `src/lib/lovable-error-reporting.ts`
 - [ ] Landing page shows Lovable placeholder stats (for example "128K batches registered") and the old manufacturer story; rewrite it for the recall direction with real numbers only
-- [ ] `package-lock.json` is out of sync with `package.json` (`npm ci` fails: missing @emnapi/runtime); run `npm install` and commit the lockfile
+- [x] `package-lock.json` back in sync (`npm ci` works)
 - [ ] Confirm Netlify free plan supports scheduled functions with the current billing setup
