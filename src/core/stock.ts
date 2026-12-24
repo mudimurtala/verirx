@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 import { isExpired, parsePrintedDate, type IsoDate } from "./dates";
+import type { ScannedCode } from "./codes";
 import type { Gs1Data } from "./gs1";
 import { normalizeGtin } from "./gtin";
 import { normalizeBatch, normalizeNafdacRegNo } from "./identifiers";
@@ -146,6 +147,27 @@ export function stockFormFromGs1(current: StockFormValues, data: Gs1Data): Stock
     serial: data.serial ?? current.serial,
     source: "scan",
   };
+}
+
+/**
+ * Fills the form from any scanned code. Returns null when the code
+ * carries nothing we can use, so the form stays as it was.
+ */
+export function stockFormFromCode(
+  current: StockFormValues,
+  code: ScannedCode,
+): StockFormValues | null {
+  if (code.kind === "gs1") return stockFormFromGs1(current, code.data);
+  if (code.kind === "gtin") {
+    return {
+      ...current,
+      gtin: code.gtin,
+      productName:
+        current.productName.trim() === "" && code.nameHint ? code.nameHint : current.productName,
+      source: "scan",
+    };
+  }
+  return null;
 }
 
 export type StockWarning = "expired" | "expires_soon" | "no_expiry" | "no_product_id";

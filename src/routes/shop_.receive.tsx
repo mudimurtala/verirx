@@ -9,13 +9,15 @@ import { useAuthUser } from "@/lib/auth";
 import { getMyShop, type Shop } from "@/lib/shops";
 import { addStock } from "@/lib/stock";
 import { formatDate } from "@/lib/format";
+import { CodeScanner } from "@/components/code-scanner";
 import {
   EMPTY_STOCK_FORM,
   STOCK_WARNING_TEXT,
-  parseGs1,
-  stockFormFromGs1,
+  interpretCode,
+  stockFormFromCode,
   stockInputSchema,
   stockWarnings,
+  type ScannedCode,
   type StockDetails,
   type StockFormValues,
 } from "@/core";
@@ -115,26 +117,52 @@ function ReceiveFlow({ shop, uid }: { shop: Shop; uid: string }) {
   const set = (field: Field) => (e: { target: { value: string } }) =>
     setValues((v) => ({ ...v, [field]: e.target.value }));
 
-  const applyScan = () => {
-    const result = parseGs1(scanText);
-    if (!result.ok) {
+  const batchRef = useRef<HTMLInputElement>(null);
+
+  /** Fills the form from any code, from the camera, a photo or a USB scanner. */
+  const applyCode = (code: ScannedCode) => {
+    const next = stockFormFromCode(values, code);
+    if (next === null) {
       setScanMessage({
         ok: false,
-        text: "We couldn't read that code. Scan the square code again, or type the details below.",
+        text: "This code doesn't carry details we can use. Type the details below.",
       });
       return;
     }
-    setValues((v) => stockFormFromGs1(v, result.data));
-    const parts = [
-      result.data.batch && `batch ${result.data.batch}`,
-      result.data.expiry && `expiry ${formatDate(result.data.expiry)}`,
-    ].filter(Boolean);
-    setScanMessage({
-      ok: true,
-      text: `Code read${parts.length ? `: ${parts.join(", ")}` : ""}. Now add the product name.`,
-    });
+    setValues(next);
+    setErrors({});
+    if (code.kind === "gs1") {
+      const parts = [
+        code.data.batch && `batch ${code.data.batch}`,
+        code.data.expiry && `expiry ${formatDate(code.data.expiry)}`,
+      ].filter(Boolean);
+      setScanMessage({
+        ok: true,
+        text: `Code read${parts.length ? `: ${parts.join(", ")}` : ""}. Check the details below.`,
+      });
+    } else if (code.kind === "gtin") {
+      setScanMessage({
+        ok: true,
+        text: `Barcode read (${code.gtin}). It doesn't carry the batch or expiry, so type those from the pack.`,
+      });
+    }
+    window.setTimeout(() => {
+      if (next.productName.trim() === "") nameRef.current?.focus();
+      else if (next.batch.trim() === "") batchRef.current?.focus();
+    }, 0);
+  };
+
+  const applyScan = () => {
+    const code = interpretCode(scanText);
+    if (code.kind === "unknown") {
+      setScanMessage({
+        ok: false,
+        text: "We couldn't use that code. Scan it again, or type the details below.",
+      });
+      return;
+    }
     setScanText("");
-    nameRef.current?.focus();
+    applyCode(code);
   };
 
   const onScanKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -286,8 +314,16 @@ function ReceiveFlow({ shop, uid }: { shop: Shop; uid: string }) {
           </p>
 
           <div className="mt-6 rounded-2xl border border-border p-4">
-            <label htmlFor="scan" className={labelClass}>
-              Scan the square code on the pack
+            <p className={labelClass}>Scan a code on the pack</p>
+            <p className={hintClass}>
+              Square code (DataMatrix), barcode or QR code. No code on the pack? Type the details
+              below.
+            </p>
+
+            <CodeScanner onCode={applyCode} />
+
+            <label htmlFor="scan" className={`mt-4 block ${hintClass}`}>
+              Using a USB or Bluetooth scanner? Click here, then scan.
             </label>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row">
               <input
@@ -297,7 +333,7 @@ function ReceiveFlow({ shop, uid }: { shop: Shop; uid: string }) {
                 onKeyDown={onScanKey}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Click here, then scan"
+                placeholder="Scanner input"
                 className={`min-w-0 flex-1 ${inputClass}`}
               />
               <button
@@ -309,14 +345,13 @@ function ReceiveFlow({ shop, uid }: { shop: Shop; uid: string }) {
                 Read code
               </button>
             </div>
-            {scanMessage ? (
-              <p role="status" className={scanMessage.ok ? `mt-2 text-xs text-accent` : errorClass}>
+
+            {scanMessage && (
+              <p
+                role="status"
+                className={scanMessage.ok ? "mt-3 text-xs text-accent" : `mt-3 ${errorClass}`}
+              >
                 {scanMessage.text}
-              </p>
-            ) : (
-              <p className={hintClass}>
-                Works with a USB or Bluetooth barcode scanner. Phone camera scanning is coming next.
-                No code on the pack? Type the details below.
               </p>
             )}
           </div>
@@ -344,6 +379,7 @@ function ReceiveFlow({ shop, uid }: { shop: Shop; uid: string }) {
               </label>
               <input
                 id="batch"
+                ref={batchRef}
                 value={values.batch}
                 onChange={set("batch")}
                 autoCapitalize="characters"

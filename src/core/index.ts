@@ -12,3 +12,4 @@ export * from "./gs1";
 export * from "./matcher";
 export * from "./shop";
 export * from "./stock";
+export * from "./codes";

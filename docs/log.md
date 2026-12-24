@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what changed, what was decided, where things stopped.
 
+## 2026-12-24 (week 2, step 2b: camera scanning)
+
+- Field check in Daura of 3 more packs, all made in India for Nigerian marketers: Levofloxacin (Surmount for PKN, mPedigree scratch label plus a QR holding a private 14-digit number that fails the GTIN check), RBCARE (EAN-13 8904181403891, product only), Aceclomol (QR holding GTIN 8908011059418 and the product name). None carries batch or expiry in a code; those are printed only. So reading printed text from a photo (step 2c) matters more than scanning for most local packs.
+- `/shop/receive` can now scan with the phone camera or read a photo: GS1 DataMatrix (fills barcode, batch, expiry, serial), ordinary barcodes and QR codes (fill the barcode number, and the product name when the QR carries it), and GS1 Digital Link addresses. Codes that carry nothing useful (like the Levofloxacin QR) get a clear message and change nothing. The USB scanner box uses the same rules.
+- Decoding runs on the phone with `zxing-wasm` (about 420 KB gzipped, loaded only when someone scans, served from our own site rather than a CDN). Nothing is uploaded.
+- `src/core/codes.ts` decides what a code means (`interpretCode`, `bestCode`); 10 new tests using the real codes from these packs (51 in total). Tested in a headless browser with the real pack photos and a fake camera feed: RBCARE and Aceclomol read by photo and camera, DataMatrix fills batch and expiry, Levofloxacin's QR is refused.
+- The camera needs a secure address, so it works on `localhost` and on the live site, not on a plain LAN address.
+
 ## 2026-12-24 (week 2, step 2a: receive stock)
 
 - Back after a break. Laptop was wiped and set up fresh (Ubuntu 26.04, Node via nvm, npm 11, Java 25). The newer npm needed the lockfile regenerated; `.firebase/` added to `.gitignore`. All 33 unit tests and 12 rule tests passed on the new setup.
@@ -53,7 +61,7 @@ Newest first. One entry per working session: what changed, what was decided, whe
 - [x] Move Firestore rules into Git and lock writes on `batches`
 - [x] VeriRx WhatsApp test number set up; alert and reminder templates submitted (sign-in template not possible on the test account, see ADR 0007)
 - [ ] Check that `recall_alert_v1` and `recall_reminder_v1` are approved
-- [ ] Field check of 8 to 10 more packs at a pharmacy
+- [ ] Field check of 8 to 10 more packs at a pharmacy (6 done so far: Lofnac, Vatem-DS, Levofloxacin, RBCARE, Aceclomol; looking for more with a DataMatrix)
 - [x] Build `src/core` with Vitest tests (Lofnac as test case one)
 - [ ] 71 npm audit warnings (was 63 before the npm 11 lockfile) from packages the starter template brought in; review in one focused step before the January pilot (never `npm audit fix --force`)
 - [ ] Old home page and root layout have prettier formatting warnings (`npm run lint`); fix when the landing page is rewritten
