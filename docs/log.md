@@ -9,6 +9,7 @@ Newest first. One entry per working session: what changed, what was decided, whe
 - Decoding runs on the phone with `zxing-wasm` (about 420 KB gzipped, loaded only when someone scans, served from our own site rather than a CDN). Nothing is uploaded.
 - `src/core/codes.ts` decides what a code means (`interpretCode`, `bestCode`); 10 new tests using the real codes from these packs (51 in total). Tested in a headless browser with the real pack photos and a fake camera feed: RBCARE and Aceclomol read by photo and camera, DataMatrix fills batch and expiry, Levofloxacin's QR is refused.
 - The camera needs a secure address, so it works on `localhost` and on the live site, not on a plain LAN address.
+- First real test on the laptop: "Use a photo" read Aceclomol at once (name and barcode filled, then batch, dates and NAFDAC number typed and saved), but live scanning with the laptop webcam read nothing. Cause: these codes are tiny (the Aceclomol QR is dense, the RBCARE barcode short) and a fixed-focus laptop webcam can't make them sharp up close. Tests on the real photos showed reading fails once a code drops below about 3 pixels per line or gets slightly blurry. Fix: decode at full camera resolution, alternate with a full-detail read of the middle of the frame, ask phones for continuous focus, and after 8 seconds suggest taking a close photo instead. Phones with autofocus are the real target; to be tested on the live site.
 
 ## 2026-12-24 (week 2, step 2a: receive stock)
 

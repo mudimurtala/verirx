@@ -14,8 +14,14 @@ function loadReader(): Promise<Reader> {
 
 /** How often a camera frame is checked. Low-end phones need the breathing room. */
 const SCAN_EVERY_MS = 300;
-/** Frames are shrunk to this width before decoding; enough for small square codes. */
-const MAX_FRAME_WIDTH = 1280;
+/**
+ * Frames wider than this are shrunk before decoding. Kept high because the
+ * codes on medicine packs are small: tests with real packs showed a QR or
+ * barcode stops reading once it has fewer than about 3 pixels per line.
+ */
+const MAX_FRAME_WIDTH = 1920;
+/** After this long without a read, suggest a photo instead. */
+const HELP_AFTER_MS = 8000;
 
 type CameraState = "closed" | "starting" | "scanning";
 
@@ -33,14 +39,20 @@ export function CodeScanner({ onCode }: Props) {
   const [camera, setCamera] = useState<CameraState>("closed");
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
+  const helpTimerRef = useRef<number | null>(null);
+  const frameRef = useRef(0);
   const photoRef = useRef<HTMLInputElement>(null);
 
   const stop = useCallback(() => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    if (helpTimerRef.current !== null) window.clearTimeout(helpTimerRef.current);
     timerRef.current = null;
+    helpTimerRef.current = null;
+    setSlow(false);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     setCamera("closed");
@@ -72,12 +84,19 @@ export function CodeScanner({ onCode }: Props) {
       const video = videoRef.current;
       if (!video || !streamRef.current) return;
       if (video.readyState >= 2 && video.videoWidth > 0) {
-        const scale = Math.min(1, MAX_FRAME_WIDTH / video.videoWidth);
-        canvas.width = Math.round(video.videoWidth * scale);
-        canvas.height = Math.round(video.videoHeight * scale);
+        // Every other frame, read only the middle of the picture (inside the
+        // guide box) at full detail, so a small code gets every pixel.
+        const centre = frameRef.current++ % 2 === 1;
+        const sw = centre ? video.videoWidth * 0.64 : video.videoWidth;
+        const sh = centre ? video.videoHeight * 0.64 : video.videoHeight;
+        const sx = (video.videoWidth - sw) / 2;
+        const sy = (video.videoHeight - sh) / 2;
+        const scale = Math.min(1, MAX_FRAME_WIDTH / sw);
+        canvas.width = Math.round(sw * scale);
+        canvas.height = Math.round(sh * scale);
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
         if (ctx) {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
           try {
             const texts = await read(ctx.getImageData(0, 0, canvas.width, canvas.height));
             if (handleTexts(texts)) {
@@ -119,6 +138,11 @@ export function CodeScanner({ onCode }: Props) {
         }),
       ]);
       streamRef.current = stream;
+      // Phones: keep refocusing as the pack moves closer. Ignored where unsupported.
+      const [track] = stream.getVideoTracks();
+      track
+        ?.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] })
+        .catch(() => undefined);
       const video = videoRef.current;
       if (!video) {
         stop();
@@ -127,6 +151,8 @@ export function CodeScanner({ onCode }: Props) {
       video.srcObject = stream;
       await video.play();
       setCamera("scanning");
+      frameRef.current = 0;
+      helpTimerRef.current = window.setTimeout(() => setSlow(true), HELP_AFTER_MS);
       void scanLoop(read, document.createElement("canvas"));
     } catch (err) {
       stop();
@@ -186,8 +212,15 @@ export function CodeScanner({ onCode }: Props) {
         <p role="status" className={hintClass}>
           {camera === "starting"
             ? "Opening the camera..."
-            : "Point at the barcode or square code. Hold steady about a hand's width away."}
+            : "Put the code inside the box and hold steady until the picture is sharp."}
         </p>
+        {slow && (
+          <p role="status" className={hintClass}>
+            Not reading? The code may be too small or blurry for this camera. Laptop cameras usually
+            can't focus up close. Tap "Use a photo" and take a sharp, close photo of the code with
+            your phone instead.
+          </p>
+        )}
       </div>
 
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
