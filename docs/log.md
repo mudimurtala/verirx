@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, what was decided, where things stopped.
 
+## 2026-12-24 (week 2, step 2a: receive stock)
+
+- Back after a break. Laptop was wiped and set up fresh (Ubuntu 26.04, Node via nvm, npm 11, Java 25). The newer npm needed the lockfile regenerated; `.firebase/` added to `.gitignore`. All 33 unit tests and 12 rule tests passed on the new setup.
+- MLH changed the deadline: 4 weeks from the day the first payment lands, replacing Dec 31. First payment is in process through Ramp.
+- `/shop/receive`: record a batch as it arrives. A USB or Bluetooth scanner can read the pack's DataMatrix into the scan box (fills barcode, batch, expiry, serial); otherwise type product name, batch, expiry, optional manufacture date, NAFDAC number and quantity. A confirm screen shows the cleaned values and warnings (expired, expires within 3 months, no expiry, no NAFDAC number or barcode) before saving.
+- `/shop` now shows "Your stock" with the latest 50 batches and a "Receive stock" button. Expired batches are marked.
+- Stock rules in `src/core/stock.ts` (zod, 8 new tests, 41 in total) and again in `firestore.rules` under `shops/{shopId}/stock`: members only, always "active", stamped with who recorded it and the server time, exact field list and formats, no edits or deletes from the browser (append-only). 6 new rule tests (18 in total). Rule tests still can't run in the build workspace (emulator download blocked), so they run on the laptop.
+- Next: phone camera scanning (step 2b), then reading printed packs from a photo.
+
 ## 2026-12-04 (week 2, step 1: sign-in and shop setup)
 
 - Shop sign-in with an email link (`/signin`, `/signin-complete`), no passwords. Uses Firebase Auth; the email is remembered on the device so the link finishes in one tap.
@@ -46,7 +55,7 @@ Newest first. One entry per working session: what changed, what was decided, whe
 - [ ] Check that `recall_alert_v1` and `recall_reminder_v1` are approved
 - [ ] Field check of 8 to 10 more packs at a pharmacy
 - [x] Build `src/core` with Vitest tests (Lofnac as test case one)
-- [ ] 63 npm audit warnings from packages the starter template brought in; review in one focused step before the January pilot (never `npm audit fix --force`)
+- [ ] 71 npm audit warnings (was 63 before the npm 11 lockfile) from packages the starter template brought in; review in one focused step before the January pilot (never `npm audit fix --force`)
 - [ ] Old home page and root layout have prettier formatting warnings (`npm run lint`); fix when the landing page is rewritten
 - [ ] Remove leftover `src/lib/lovable-error-reporting.ts`
 - [ ] Landing page shows Lovable placeholder stats (for example "128K batches registered") and the old manufacturer story; rewrite it for the recall direction with real numbers only

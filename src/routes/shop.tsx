@@ -7,10 +7,13 @@ import { cardClass, errorClass, hintClass, inputClass, labelClass } from "@/comp
 import { btnGhost, btnSizes, btnSolid } from "@/lib/button-styles";
 import { signOutUser, useAuthUser } from "@/lib/auth";
 import { createShop, getMyShop, type Shop } from "@/lib/shops";
+import { listRecentStock, type StockRecord } from "@/lib/stock";
+import { formatDate } from "@/lib/format";
 import {
   NIGERIAN_STATES,
   SHOP_TYPE_LABELS,
   SHOP_TYPES,
+  isExpired,
   shopInputSchema,
   type ShopInput,
 } from "@/core";
@@ -123,13 +126,71 @@ function ShopSummary({ shop }: { shop: Shop }) {
         )}
       </div>
 
-      <div className={cardClass}>
-        <h2 className="text-lg font-semibold">Next: receive stock</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Scanning or photographing packs as they arrive is coming in the next update. Once your
-          stock is recorded, we'll tell you the moment NAFDAC recalls a batch you hold.
-        </p>
+      <StockCard shopId={shop.id} />
+    </div>
+  );
+}
+
+function StockCard({ shopId }: { shopId: string }) {
+  const [items, setItems] = useState<StockRecord[] | undefined>(undefined);
+  const [loadError, setLoadError] = useState(false);
+  const today = new Date().toISOString().slice(0, 10);
+
+  useEffect(() => {
+    listRecentStock(shopId)
+      .then(setItems)
+      .catch(() => setLoadError(true));
+  }, [shopId]);
+
+  return (
+    <div className={cardClass}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Your stock</h2>
+        <Link to="/shop/receive" className={`w-full sm:w-auto ${btnSolid} ${btnSizes.sm}`}>
+          Receive stock
+        </Link>
       </div>
+
+      {loadError && (
+        <p className={`mt-4 ${errorClass}`}>We couldn't load your stock. Refresh to try again.</p>
+      )}
+      {!loadError && items === undefined && (
+        <p className="mt-4 text-sm text-muted-foreground">Loading...</p>
+      )}
+      {items?.length === 0 && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Nothing recorded yet. Record each batch as it arrives, and we'll tell you the moment
+          NAFDAC recalls one you hold.
+        </p>
+      )}
+      {items && items.length > 0 && (
+        <ul className="mt-4 divide-y divide-border">
+          {items.map((item) => {
+            const expired = item.expDate !== "" && isExpired(item.expDate, today);
+            return (
+              <li key={item.id} className="py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 break-words text-sm font-medium">{item.productName}</p>
+                  <span className="shrink-0 text-xs text-muted-foreground">x{item.qty}</span>
+                </div>
+                <p className="mt-1 break-words text-xs text-muted-foreground">
+                  Batch {item.batch}
+                  {item.expDate && (
+                    <>
+                      {" "}
+                      · Exp{" "}
+                      <span className={expired ? "text-destructive" : undefined}>
+                        {formatDate(item.expDate)}
+                        {expired && " (expired)"}
+                      </span>
+                    </>
+                  )}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

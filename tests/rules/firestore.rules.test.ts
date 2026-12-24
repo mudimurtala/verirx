@@ -12,7 +12,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { doc, getDoc, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 
 let env: RulesTestEnvironment;
@@ -146,5 +146,89 @@ describe("after a shop exists", () => {
     const db = env.unauthenticatedContext().firestore();
     await assertSucceeds(getDoc(doc(db, "batches", "ANY")));
     await assertFails(setDoc(doc(db, "batches", "NEW"), { drugName: "x" }));
+  });
+});
+
+const stockData = (receivedBy: string) => ({
+  productName: "Lofnac 100mg Suppositories",
+  nafdacRegNo: "A4-4719",
+  gtin: "18906009232222",
+  batch: "U3ACF024",
+  expDate: "2029-03-31",
+  mfgDate: "",
+  serial: "",
+  qty: 10,
+  source: "scan",
+  status: "active",
+  receivedBy,
+  receivedAt: serverTimestamp(),
+});
+
+describe("receiving stock", () => {
+  beforeEach(async () => {
+    await createShopBatch("alice", "shop1");
+  });
+
+  const addStock = (uid: string, data: Record<string, unknown>, id = "item1") => {
+    const db = env.authenticatedContext(uid).firestore();
+    return setDoc(doc(db, "shops", "shop1", "stock", id), data);
+  };
+
+  it("lets a member record a batch and read it back", async () => {
+    await assertSucceeds(addStock("alice", stockData("alice")));
+    const db = env.authenticatedContext("alice").firestore();
+    await assertSucceeds(getDoc(doc(db, "shops", "shop1", "stock", "item1")));
+  });
+
+  it("accepts a typed entry with no barcode, NAFDAC number or dates", async () => {
+    await assertSucceeds(
+      addStock("alice", {
+        ...stockData("alice"),
+        nafdacRegNo: "",
+        gtin: "",
+        expDate: "",
+        source: "manual",
+      }),
+    );
+  });
+
+  it("blocks people who aren't members of the shop", async () => {
+    await assertFails(addStock("mallory", stockData("mallory")));
+    const db = env.authenticatedContext("mallory").firestore();
+    await assertFails(getDoc(doc(db, "shops", "shop1", "stock", "item1")));
+    const anon = env.unauthenticatedContext().firestore();
+    await assertFails(setDoc(doc(anon, "shops", "shop1", "stock", "x"), stockData("alice")));
+  });
+
+  it("blocks stock recorded in someone else's name or with a made-up time", async () => {
+    await assertFails(addStock("alice", stockData("bob"), "a"));
+    await assertFails(addStock("alice", { ...stockData("alice"), receivedAt: new Date() }, "b"));
+  });
+
+  it("blocks bad values and extra or missing fields", async () => {
+    const bad: Record<string, unknown>[] = [
+      { ...stockData("alice"), status: "removed" },
+      { ...stockData("alice"), qty: 0 },
+      { ...stockData("alice"), qty: 2.5 },
+      { ...stockData("alice"), batch: "u3acf 024" },
+      { ...stockData("alice"), gtin: "123" },
+      { ...stockData("alice"), nafdacRegNo: "4719" },
+      { ...stockData("alice"), expDate: "03/2029" },
+      { ...stockData("alice"), source: "photo" },
+      { ...stockData("alice"), verified: true },
+    ];
+    for (const [i, data] of bad.entries()) {
+      await assertFails(addStock("alice", data, `bad${i}`));
+    }
+    const { qty: _qty, ...noQty } = stockData("alice");
+    await assertFails(addStock("alice", noQty, "noqty"));
+  });
+
+  it("keeps the history: no edits or deletes from the browser", async () => {
+    await assertSucceeds(addStock("alice", stockData("alice")));
+    const db = env.authenticatedContext("alice").firestore();
+    const ref = doc(db, "shops", "shop1", "stock", "item1");
+    await assertFails(setDoc(ref, { qty: 99 }, { merge: true }));
+    await assertFails(deleteDoc(ref));
   });
 });
