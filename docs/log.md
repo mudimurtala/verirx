@@ -17,6 +17,7 @@ The build is paused from Dec 24 to Dec 30 2026 while VeriRx is prepared as the c
 - Removed Lovable leftovers (`lovable-error-reporting.ts`) and the unused stat counter and typewriter components.
 - Lint now passes with no errors (prettier fixes, `.netlify` build output ignored). Added `npm run typecheck`.
 - GitHub Actions CI (`.github/workflows/ci.yml`) runs on every push to `main` and `dev`: typecheck, lint, unit tests and build, plus the Firestore rules tests with the emulator in a second job.
+- First CI run: the main job passed, the rules job failed because the latest firebase-tools needs Java 25 (the workflow had Java 21). Fixed by using Java 25, and moved the GitHub actions to their current major versions to clear the Node 20 deprecation warnings.
 
 ## 2026-12-24 (week 2, step 2b: camera scanning)
 

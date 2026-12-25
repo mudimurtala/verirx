@@ -38,7 +38,7 @@ npm run build     # production build (run before every push)
 npm run lint      # eslint
 npm run typecheck # TypeScript, no output files
 npm test          # Vitest, core tests (src/**/*.test.ts)
-npm run test:rules # Firestore rules tests in the emulator (needs Java 21+ and firebase-tools)
+npm run test:rules # Firestore rules tests in the emulator (needs Java 25+ and firebase-tools)
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of these on every push to `main` and `dev`.
