@@ -16,4 +16,3 @@ export const btnOutline = `${base} border-2 border-accent/70 text-accent hover:b
 export const btnSolid = `${base} border-2 border-accent bg-accent text-accent-foreground hover:border-accent/60 hover:bg-accent/85`;
 
 export const btnGhost = `${base} border-2 border-border text-foreground hover:border-accent/70 hover:text-accent`;
-

@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session: what changed, what was decided, where things stopped.
 
+## PAUSED HERE: resume the build at week 2, step 2c
+
+The build is paused from Dec 24 to Dec 30 2026 while VeriRx is prepared as the code sample for the MLH Fellowship (Spring 2027) application.
+
+- Last build commit before the pause: `1e7828e` (camera scan fix). Steps 2a (receive stock) and 2b (camera and photo scanning) are done and pushed.
+- Resume with **step 2c: read the printed batch, dates and NAFDAC number from a photo** (an AI vision service behind a Netlify function, key kept server side, the shop confirms every field before saving). First decision on resuming: which vision provider, and how to store its key.
+- After 2c: merge to `main` at the end of week 2 and test the camera on a phone, then week 3 (alerts and matching).
+- Grant deadline: 4 weeks from the day the first $500 lands (MLH email of Dec 23).
+
+## 2026-12-24 (MLH Fellowship prep, part 1: tidy and CI)
+
+- Landing page rewritten for the recall direction, with an honest "Where VeriRx stands" section (working now and coming next) instead of the placeholder stats. The scrolling strip now lists what VeriRx reads (DataMatrix, barcodes, QR codes, printed details) instead of regulator names that implied endorsements.
+- Removed Lovable leftovers (`lovable-error-reporting.ts`) and the unused stat counter and typewriter components.
+- Lint now passes with no errors (prettier fixes, `.netlify` build output ignored). Added `npm run typecheck`.
+- GitHub Actions CI (`.github/workflows/ci.yml`) runs on every push to `main` and `dev`: typecheck, lint, unit tests and build, plus the Firestore rules tests with the emulator in a second job.
+
 ## 2026-12-24 (week 2, step 2b: camera scanning)
 
 - Field check in Daura of 3 more packs, all made in India for Nigerian marketers: Levofloxacin (Surmount for PKN, mPedigree scratch label plus a QR holding a private 14-digit number that fails the GTIN check), RBCARE (EAN-13 8904181403891, product only), Aceclomol (QR holding GTIN 8908011059418 and the product name). None carries batch or expiry in a code; those are printed only. So reading printed text from a photo (step 2c) matters more than scanning for most local packs.
@@ -65,8 +81,8 @@ Newest first. One entry per working session: what changed, what was decided, whe
 - [ ] Field check of 8 to 10 more packs at a pharmacy (6 done so far: Lofnac, Vatem-DS, Levofloxacin, RBCARE, Aceclomol; looking for more with a DataMatrix)
 - [x] Build `src/core` with Vitest tests (Lofnac as test case one)
 - [ ] 71 npm audit warnings (was 63 before the npm 11 lockfile) from packages the starter template brought in; review in one focused step before the January pilot (never `npm audit fix --force`)
-- [ ] Old home page and root layout have prettier formatting warnings (`npm run lint`); fix when the landing page is rewritten
-- [ ] Remove leftover `src/lib/lovable-error-reporting.ts`
-- [ ] Landing page shows Lovable placeholder stats (for example "128K batches registered") and the old manufacturer story; rewrite it for the recall direction with real numbers only
+- [x] Lint passes with no errors (fixed Dec 24)
+- [x] Removed leftover `src/lib/lovable-error-reporting.ts`
+- [x] Landing page rewritten for the recall direction, no placeholder stats
 - [x] `package-lock.json` back in sync (`npm ci` works)
 - [ ] Confirm Netlify free plan supports scheduled functions with the current billing setup

@@ -1,12 +1,12 @@
+/** What VeriRx reads and works with. Not endorsements. */
 const BADGES = [
-  "NAFDAC",
-  "WHO PQ",
-  "EU-GMP",
-  "US FDA",
-  "MHRA",
-  "Solana",
-  "GS1 Standards",
-  "PIC/S",
+  "GS1 DataMatrix",
+  "EAN-13 barcodes",
+  "QR codes",
+  "Printed NAFDAC numbers",
+  "Batch and expiry dates",
+  "WhatsApp alerts",
+  "Solana proofs",
 ];
 
 export function MarqueeStrip() {

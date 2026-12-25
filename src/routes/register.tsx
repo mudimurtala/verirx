@@ -44,10 +44,7 @@ function RegisterPage() {
             Batches registered during the demo can still be checked on the verify page.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link
-              to="/verify"
-              className={`${btnSolid} ${btnSizes.md} w-full sm:w-auto`}
-            >
+            <Link to="/verify" className={`${btnSolid} ${btnSizes.md} w-full sm:w-auto`}>
               Verify a demo batch
             </Link>
             <a

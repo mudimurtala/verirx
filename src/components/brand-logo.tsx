@@ -13,9 +13,7 @@ export function BrandLogo({ size = "sm" }: { size?: Size }) {
           lg ? "gap-1.5 px-3 py-2" : "px-2 py-1.5"
         }`}
       >
-        <span
-          className={`font-display font-bold tracking-tight ${lg ? "text-2xl" : "text-lg"}`}
-        >
+        <span className={`font-display font-bold tracking-tight ${lg ? "text-2xl" : "text-lg"}`}>
           Veri
         </span>
         <span
@@ -26,9 +24,7 @@ export function BrandLogo({ size = "sm" }: { size?: Size }) {
           Rx
         </span>
       </span>
-      <span
-        className={`mt-1 flex w-full items-center gap-1.5 ${lg ? "text-[9px]" : "text-[7px]"}`}
-      >
+      <span className={`mt-1 flex w-full items-center gap-1.5 ${lg ? "text-[9px]" : "text-[7px]"}`}>
         <span className="h-px flex-1 bg-foreground/40" />
         <span className="font-semibold tracking-[0.35em] text-muted-foreground uppercase">
           Verified

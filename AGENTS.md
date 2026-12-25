@@ -11,13 +11,15 @@ VeriRx makes sure NAFDAC drug recalls and counterfeit alerts reach the pharmacie
 - **Reviewers:** approve every alert before it goes out.
 - **NAFDAC:** later, combined numbers only, with shops' agreement.
 
-Funded by the MLH x Solana microgrant (Nov 2026). Build window ends **Dec 31 2026**.
+Funded by the MLH x Solana microgrant (Nov 2026). Grant deadline: 4 weeks from the day the first payment lands (MLH email, Dec 23 2026).
 
 The full architecture (principles, flows, data model, security, build order) is in the doc "VeriRx Architecture: Recall Reaches the Shelf". Decisions are summarised in `docs/decisions/`. Progress is in `docs/log.md`.
 
 ## Current state (Dec 2026)
 
-The live site is the **legacy demo** from the grant application: a manufacturer registers a batch with a wallet (Solana Memo on devnet), it is indexed in Firestore `batches`, and anyone can verify it by batch ID. That flow is being replaced by the recall flow described above (see ADR 0001). Don't build new features on the legacy register flow.
+Working: shop sign-in (email link), shop setup, and receiving stock at `/shop/receive` by camera, photo, USB scanner or typing, with Firestore rules and tests. Next: reading printed details from a photo (step 2c), then alerts and matching. See the top of `docs/log.md` for exactly where work stopped.
+
+The `/verify` page and the paused `/register` page are the **legacy demo** from the grant application (a manufacturer batch written with the Solana Memo program on devnet and indexed in Firestore `batches`). That flow is being replaced by the recall flow (see ADR 0001). Don't build new features on it.
 
 ## Stack
 
@@ -34,8 +36,12 @@ npm ci            # install exactly what the lockfile says
 npm run dev       # local dev server
 npm run build     # production build (run before every push)
 npm run lint      # eslint
+npm run typecheck # TypeScript, no output files
 npm test          # Vitest, core tests (src/**/*.test.ts)
+npm run test:rules # Firestore rules tests in the emulator (needs Java 21+ and firebase-tools)
 ```
+
+CI (`.github/workflows/ci.yml`) runs all of these on every push to `main` and `dev`.
 
 Run `npm test` and `npm run build` before every push.
 
@@ -73,4 +79,3 @@ docs/
 ## Known quirks
 
 - Solana wallet code must stay in `*.client.tsx` files loaded with `createClientOnlyFn`; importing it in a route file crashes SSR on Netlify (rpc-websockets/uuid ESM issue).
-- `src/lib/lovable-error-reporting.ts` is leftover from the Lovable starter and does nothing outside Lovable. Safe to remove in a cleanup change.
