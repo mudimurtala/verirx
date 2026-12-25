@@ -400,7 +400,7 @@ function ReceiveFlow({ shop, uid }: { shop: Shop; uid: string }) {
                   id="expDate"
                   value={values.expDate}
                   onChange={set("expDate")}
-                  inputMode="numeric"
+                  autoComplete="off"
                   placeholder="03/2029"
                   className={`mt-2 ${inputClass}`}
                   {...aria("expDate")}
@@ -415,7 +415,7 @@ function ReceiveFlow({ shop, uid }: { shop: Shop; uid: string }) {
                   id="mfgDate"
                   value={values.mfgDate}
                   onChange={set("mfgDate")}
-                  inputMode="numeric"
+                  autoComplete="off"
                   placeholder="03/2026"
                   className={`mt-2 ${inputClass}`}
                   {...aria("mfgDate")}

@@ -103,3 +103,14 @@ describe("stock warnings", () => {
     expect(w).toEqual(["no_expiry", "no_product_id"]);
   });
 });
+
+describe("stock form dates typed without a slash", () => {
+  it("accepts expiry and manufacture dates typed as digits", () => {
+    const r = stockInputSchema.safeParse(form({ expDate: "102028", mfgDate: "112025" }));
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.expDate).toBe("2028-10-31");
+      expect(r.data.mfgDate).toBe("2025-11-30");
+    }
+  });
+});

@@ -11,6 +11,12 @@ The build is paused from Dec 24 to Dec 30 2026 while VeriRx is prepared as the c
 - After 2c: merge to `main` at the end of week 2 and test the camera on a phone, then week 3 (alerts and matching).
 - Grant deadline: 4 weeks from the day the first $500 lands (MLH email of Dec 23).
 
+## 2026-12-25 (merged to main; first phone test)
+
+- `dev` merged into `main`; the live site now runs the recall flow. Repository "About" text and topics updated on GitHub.
+- First test on a real phone at verirx.netlify.app: camera scanning read RBCARE and Aceclomol instantly, and "Use a photo" worked. Sign-in and saving worked.
+- Problem found: the expiry and manufacture date fields opened the number pad, which has no slash on many Android keyboards, and "102028" typed without a slash was refused. Fixed both ways: the date fields now open the normal keyboard, and dates typed as digits only are understood (MMYY, MMYYYY or DDMMYY, DDMMYYYY). 4 new tests (59 in total).
+
 ## 2026-12-25 (MLH Fellowship prep, part 4: phone design pass)
 
 - Mudi reviewed the phone layout and asked for a better design, not just a fit. Changes, all checked at 360px and 1440px:

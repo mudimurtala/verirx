@@ -54,7 +54,7 @@ const printedDate = (label: string) =>
       if (iso === null) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `Write the ${label} like 03/2029 or 17-08-29`,
+          message: `Write the ${label} like 03/2029 (or just 032029)`,
         });
         return z.NEVER;
       }

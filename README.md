@@ -43,7 +43,7 @@ Nigeria already has good tools for checking whether a single pack is genuine, su
 | Recording stock by phone camera, by uploading a photo, with a USB barcode scanner, or by typing | Turning NAFDAC recall notices into rules, with a person approving each one |
 | Reading the codes found on real packs: GS1 DataMatrix, normal barcodes (EAN and UPC), QR codes and GS1 web-address codes | Matching those rules to each shop's stock and sending WhatsApp alerts |
 | Expiry warnings, and checks on every entry both in the app and again on the database | Writing proof of each alert and each shop's reply to Solana |
-| 55 automated unit tests and 18 security rules tests that run on every change | A trial with 1 to 3 real shops |
+| 59 automated unit tests and 18 security rules tests that run on every change | A trial with 1 to 3 real shops |
 
 The "Check a batch" page is the original demo from the grant application, where a manufacturer wrote a batch to Solana's test network. It stays online so visitors can try it, while the recall flow replaces it.
 
@@ -99,7 +99,7 @@ Anything running in a browser can be tampered with, so the app's checks alone ar
 Automated tests are small programs that check the real code gives the right answer. They run in seconds, so every change can be checked before it goes anywhere.
 
 ```bash
-npm test             # 55 unit tests for src/core (Vitest)
+npm test             # 59 unit tests for src/core (Vitest)
 npm run test:rules   # 18 database rules tests in the Firestore emulator (needs Java 25+ and firebase-tools)
 npm run typecheck    # TypeScript checks the types across the whole project
 npm run lint         # style and common mistakes
