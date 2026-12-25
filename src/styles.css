@@ -140,7 +140,6 @@
   }
 }
 
-
 @utility glow-accent {
   box-shadow: 0 24px 70px -30px color-mix(in oklab, var(--accent) 70%, transparent);
 }
@@ -159,7 +158,6 @@
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
 }
-
 
 @utility text-gradient-accent {
   background: linear-gradient(

@@ -11,7 +11,11 @@ export function SolanaWalletProvider({ children }: { children: ReactNode }) {
 
   return (
     <ConnectionProvider endpoint={endpoint}>
-      <WalletProvider wallets={wallets} autoConnect onError={(error) => console.error("Wallet error:", error)}>
+      <WalletProvider
+        wallets={wallets}
+        autoConnect
+        onError={(error) => console.error("Wallet error:", error)}
+      >
         <WalletModalProvider>{children}</WalletModalProvider>
       </WalletProvider>
     </ConnectionProvider>

@@ -15,3 +15,7 @@ VeriRx registers its own number on the Meta Cloud API with its own templates (al
 
 - Needs a SIM that has never been used on WhatsApp, and Meta business verification.
 - Approval takes time, so it starts in week 1.
+
+## Update (2026-12-04)
+
+Set up done: a separate VeriRx business portfolio and VeriRx Meta app, using Meta's test number. ShopPilot's verified portfolio and number are untouched. A real SIM is added in January for the pilot; full business verification waits until VeriRx is registered as a business. Templates `recall_alert_v1` and `recall_reminder_v1` submitted for review.

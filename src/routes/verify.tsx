@@ -4,11 +4,17 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { verifyBatch, type VerifyResult } from "@/lib/batch-index";
 import { FloatingShapes } from "@/components/floating-shapes";
-import { btnGhost, btnSizes, btnSolid } from "@/lib/button-styles";
+import { btnSizes, btnSolid } from "@/lib/button-styles";
 
-const TITLE = "Verify a drug batch — VeriRx";
+const TITLE = "Check a demo batch | VeriRx";
 const DESCRIPTION =
-  "Enter a batch ID to check a medicine against its on-chain record. Instant genuine, expired, or not-found result — no account needed.";
+  "Look up a batch recorded in the original VeriRx demo on Solana devnet. No account needed.";
+
+/** Real records from the original grant demo, so visitors can try the check. */
+const DEMO_BATCHES = [
+  { id: "VRX-1910-AB", note: "in date" },
+  { id: "VRX-1880-AB", note: "expired" },
+];
 
 export const Route = createFileRoute("/verify")({
   head: () => ({
@@ -27,26 +33,38 @@ function VerifyPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
 
-  const onSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!batchId.trim()) return;
+  const check = async (id: string) => {
+    if (!id.trim()) return;
     setLoading(true);
     setResult(null);
-    const res = await verifyBatch(batchId);
+    const res = await verifyBatch(id);
     setResult(res);
     setLoading(false);
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void check(batchId);
+  };
+
+  const tryDemo = (id: string) => {
+    setBatchId(id);
+    void check(id);
   };
 
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="relative overflow-hidden px-6 py-16">
+      <main className="relative overflow-hidden px-4 py-10 sm:px-6 sm:py-16">
         <FloatingShapes />
         <div className="relative z-10 mx-auto max-w-3xl">
-          <h1 className="text-4xl font-bold">Verify a product</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Enter the batch ID printed on the pack, or scan its QR code. No wallet or account
-            required.
+          <h1 className="text-3xl font-bold sm:text-4xl">Check a demo batch</h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            This looks up batches recorded in the first version of VeriRx, where a manufacturer
+            wrote each batch to Solana (devnet, the test network). No account needed.
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Checking any batch against NAFDAC recall notices comes with the alerts feature.
           </p>
 
           <form
@@ -56,23 +74,34 @@ function VerifyPage() {
             <input
               value={batchId}
               onChange={(e) => setBatchId(e.target.value)}
-              placeholder="e.g. VRX-2291-AX"
-              className="flex-1 rounded-xl bg-surface-2/60 px-5 py-4 text-sm outline-none transition-colors placeholder:text-muted-foreground/70 focus:ring-1 focus:ring-accent/60"
+              placeholder="e.g. VRX-1910-AB"
+              aria-label="Batch ID"
+              autoCapitalize="characters"
+              spellCheck={false}
+              className="min-w-0 flex-1 rounded-xl bg-surface-2/60 px-5 py-4 text-sm outline-none transition-colors placeholder:text-muted-foreground/70 focus:ring-1 focus:ring-accent/60"
             />
-            <button
-              type="button"
-              title="QR scanning coming soon"
-              className={`${btnGhost} ${btnSizes.lg}`}
-            >
-              Scan QR
-            </button>
             <button type="submit" disabled={loading} className={`${btnSolid} ${btnSizes.lg}`}>
               {loading && (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent-foreground/40 border-t-accent-foreground" />
               )}
-              {loading ? "Checking chain…" : "Verify"}
+              {loading ? "Checking" : "Check"}
             </button>
           </form>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span>Try a demo batch:</span>
+            {DEMO_BATCHES.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => tryDemo(b.id)}
+                disabled={loading}
+                className="rounded-full border border-border px-3 py-1.5 font-mono text-foreground transition-colors hover:border-accent/60 hover:text-accent"
+              >
+                {b.id} <span className="font-sans text-muted-foreground">({b.note})</span>
+              </button>
+            ))}
+          </div>
 
           {loading && (
             <div className="mt-8 animate-pulse rounded-3xl border border-border bg-surface/60 p-8">
@@ -93,10 +122,10 @@ function VerifyPage() {
 function ResultCard({ result }: { result: VerifyResult }) {
   if (result.status === "not-found") {
     return (
-      <Shell tone="destructive" icon="✕" title="No matching record" subtitle={result.batchId}>
+      <Shell tone="destructive" icon="✕" title="Not in the demo record" subtitle={result.batchId}>
         <p className="text-sm text-muted-foreground">
-          This batch ID is not registered on-chain. Do not dispense or consume — report it to your
-          regulator.
+          This batch ID isn't in the demo record. That doesn't say anything about a real pack: this
+          check only covers batches from the original demo.
         </p>
       </Shell>
     );
@@ -109,7 +138,7 @@ function ResultCard({ result }: { result: VerifyResult }) {
     <Shell
       tone={genuine ? "success" : "warning"}
       icon={genuine ? "✓" : "!"}
-      title={genuine ? "Verified genuine" : "Registered but expired"}
+      title={genuine ? "Found in the demo record" : "Found, but expired"}
       subtitle={record.batchId}
     >
       <dl className="grid gap-4 sm:grid-cols-2">
@@ -121,7 +150,7 @@ function ResultCard({ result }: { result: VerifyResult }) {
       </dl>
       {!genuine && (
         <p className="mt-6 text-sm text-warning">
-          This batch is authentic but past its expiry date. Do not dispense.
+          This batch is past its expiry date. Expired medicine shouldn't be sold.
         </p>
       )}
     </Shell>
