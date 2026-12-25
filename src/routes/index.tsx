@@ -63,25 +63,30 @@ function Landing() {
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute -top-40 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-accent/15 blur-[140px]" />
           <FloatingShapes />
-          <div className="relative z-10 mx-auto max-w-5xl px-6 pt-24 pb-20 text-center md:pt-32 md:pb-28">
-            <span className="inline-flex animate-[rise_0.7s_cubic-bezier(0.22,1,0.36,1)_both] items-center gap-2 rounded-full border border-border bg-surface/60 px-4 py-1.5 text-xs tracking-wide text-muted-foreground uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              For Nigerian pharmacies and drug stores
+          <div className="relative z-10 mx-auto max-w-5xl px-6 pt-14 pb-16 text-center sm:pt-24 sm:pb-20 md:pt-32 md:pb-28">
+            <span className="inline-flex animate-[rise_0.7s_cubic-bezier(0.22,1,0.36,1)_both] items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1.5 text-[11px] font-medium tracking-wider whitespace-nowrap text-accent uppercase sm:text-xs">
+              <span aria-hidden="true" className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+              </span>
+              <span className="sm:hidden">For Nigerian pharmacies</span>
+              <span className="hidden sm:inline">For Nigerian pharmacies and drug stores</span>
             </span>
-            <h1 className="text-gradient-accent mt-8 animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.08s_both] text-4xl leading-[1.05] font-bold md:text-6xl">
+            <h1 className="text-gradient-accent mt-6 animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.08s_both] text-4xl sm:mt-8 leading-[1.05] font-bold md:text-6xl">
               When NAFDAC recalls a drug, it should leave the shelf.
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.16s_both] text-lg text-muted-foreground">
+            <p className="mx-auto mt-6 max-w-2xl animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.16s_both] text-base leading-relaxed text-muted-foreground sm:text-lg">
               Recall notices go out, but many shops never hear about them. VeriRx keeps track of the
               batches each shop receives, tells the shops that hold a recalled batch, and keeps a
               public record of when they were told and when they acted.
             </p>
-            <div className="mt-10 flex animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.24s_both] flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex animate-[rise_0.8s_cubic-bezier(0.22,1,0.36,1)_0.24s_both] sm:mt-10 flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/shop"
                 className={`glow-accent w-full sm:w-auto ${btnSolid} ${btnSizes.lg}`}
               >
-                I run a pharmacy or drug store
+                <span className="sm:hidden">Set up my shop</span>
+                <span className="hidden sm:inline">I run a pharmacy or drug store</span>
               </Link>
               <Link to="/verify" className={`w-full sm:w-auto ${btnGhost} ${btnSizes.lg}`}>
                 Check a batch
@@ -92,17 +97,42 @@ function Landing() {
 
         <MarqueeStrip />
 
-        <section className="mx-auto max-w-6xl px-6 py-24">
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <Reveal>
-            <h2 className="max-w-2xl text-4xl font-bold md:text-5xl">How it works</h2>
-            <p className="mt-4 max-w-xl text-muted-foreground">
+            <h2 className="max-w-2xl text-3xl font-bold sm:text-4xl md:text-5xl">How it works</h2>
+            <p className="mt-3 max-w-xl text-muted-foreground md:mt-4">
               From the delivery at the shop door to the recall notice.
             </p>
           </Reveal>
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
+
+          {/* Phones: a numbered timeline reads better than a stack of cards. */}
+          <ol className="mt-10 md:hidden">
+            {STEPS.map((step, i) => (
+              <li key={step.n} className="relative pb-10 pl-16 last:pb-0">
+                {i < STEPS.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-12 bottom-1 left-[1.4rem] w-px bg-gradient-to-b from-accent/50 to-border"
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className="font-display absolute top-0 left-0 flex h-11 w-11 items-center justify-center rounded-full border border-accent/40 bg-accent/10 text-sm font-bold text-accent"
+                >
+                  {step.n}
+                </span>
+                <Reveal delay={i * 100}>
+                  <h3 className="pt-2 text-lg font-semibold">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-14 hidden gap-6 md:grid md:grid-cols-3">
             {STEPS.map((step, i) => (
               <Reveal key={step.n} delay={i * 120}>
-                <div className="h-full rounded-2xl border border-border bg-surface/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 md:rounded-3xl md:p-8">
+                <div className="h-full rounded-3xl border border-border bg-surface/60 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40">
                   <span className="font-display text-sm font-bold text-accent">{step.n}</span>
                   <h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
@@ -113,41 +143,48 @@ function Landing() {
         </section>
 
         <section className="border-y border-border/70 bg-surface/20">
-          <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
             <Reveal>
               <h2 className="text-3xl font-bold md:text-4xl">Where VeriRx stands</h2>
               <p className="mt-4 max-w-xl text-muted-foreground">
                 Built in the open and tested with real packs from Nigerian shops.
               </p>
             </Reveal>
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-6">
               <StatusList title="Working now" items={WORKING} done />
               <StatusList title="Coming next" items={NEXT} />
             </div>
           </div>
         </section>
 
-        <section className="relative overflow-hidden px-6 py-24 text-center">
-          <FloatingShapes />
-          <div className="relative z-10 mx-auto max-w-4xl">
-            <Reveal>
-              <h2 className="text-4xl font-bold md:text-5xl">Run a pharmacy or PPMV?</h2>
-              <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-                Set up your shop in two minutes and start recording the batches you receive.
-              </p>
-              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link
-                  to="/shop"
-                  className={`glow-accent w-full sm:w-auto ${btnSolid} ${btnSizes.lg}`}
-                >
-                  Set up my shop
-                </Link>
-                <Link to="/verify" className={`w-full sm:w-auto ${btnGhost} ${btnSizes.lg}`}>
-                  Check a batch
-                </Link>
+        <section className="px-4 py-16 sm:px-6 md:py-24">
+          <Reveal>
+            <div className="relative mx-auto max-w-4xl overflow-hidden rounded-3xl border border-accent/25 bg-gradient-to-b from-accent/15 via-surface/60 to-surface/40 px-6 py-12 text-center sm:px-10 md:py-16">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-accent/25 blur-3xl"
+              />
+              <div className="relative">
+                <h2 className="text-3xl font-bold sm:text-4xl md:text-5xl">
+                  Run a pharmacy or PPMV?
+                </h2>
+                <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+                  Set up your shop in two minutes and start recording the batches you receive.
+                </p>
+                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                  <Link
+                    to="/shop"
+                    className={`glow-accent w-full sm:w-auto ${btnSolid} ${btnSizes.lg}`}
+                  >
+                    Set up my shop
+                  </Link>
+                  <Link to="/verify" className={`w-full sm:w-auto ${btnGhost} ${btnSizes.lg}`}>
+                    Check a batch
+                  </Link>
+                </div>
               </div>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </section>
       </main>
 
@@ -159,7 +196,7 @@ function Landing() {
 function StatusList({ title, items, done }: { title: string; items: string[]; done?: boolean }) {
   return (
     <Reveal>
-      <div className="h-full rounded-2xl border border-border bg-surface/60 p-6 md:rounded-3xl md:p-8">
+      <div className="h-full rounded-3xl border border-border bg-surface/60 p-6 md:p-8">
         <h3 className="text-lg font-semibold">{title}</h3>
         <ul className="mt-4 space-y-3">
           {items.map((item) => (

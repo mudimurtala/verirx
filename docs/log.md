@@ -11,6 +11,16 @@ The build is paused from Dec 24 to Dec 30 2026 while VeriRx is prepared as the c
 - After 2c: merge to `main` at the end of week 2 and test the camera on a phone, then week 3 (alerts and matching).
 - Grant deadline: 4 weeks from the day the first $500 lands (MLH email of Dec 23).
 
+## 2026-12-25 (MLH Fellowship prep, part 4: phone design pass)
+
+- Mudi reviewed the phone layout and asked for a better design, not just a fit. Changes, all checked at 360px and 1440px:
+  - Mobile menu: a solid full-width panel with large tap rows and a "Set up my shop" button, instead of a small see-through box over the page. Closes with Escape.
+  - Hero: the badge is a single line on phones ("For Nigerian pharmacies", with a live dot), tighter spacing, and the main button reads "Set up my shop" on phones so it doesn't wrap.
+  - How it works: on phones the three steps are a numbered timeline joined by a line; desktop keeps the three cards.
+  - Section spacing reduced on phones (64px instead of 96px). The closing call to action sits in a soft green card.
+  - Footer: logo and tagline with round email, phone and GitHub buttons; "Product" and "Project" link columns side by side on phones; a bottom bar with "Built in Ilorin, Nigeria" and the devnet notice.
+- The GitHub repository "About" text still described the old manufacturer idea; new text and topics drafted for Mudi to set.
+
 ## 2026-12-25 (MLH Fellowship prep, part 3: plainer README, layout pass)
 
 - README reworded so non-technical readers can follow it too: what NAFDAC, a recall and a PPMV are, a plain "How VeriRx solves it" section, plain descriptions for each file in the code tour, an explanation of tests and CI, and a short glossary. The starter template line was removed at Mudi's request; the stack line names shadcn/ui.
