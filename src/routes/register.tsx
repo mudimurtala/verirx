@@ -28,7 +28,7 @@ function RegisterPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
         <h1 className="text-3xl font-bold sm:text-4xl">Manufacturer demo paused</h1>
         <div className="mt-8 rounded-3xl border border-border bg-surface/60 p-5 sm:p-8">
           <p className="text-base">

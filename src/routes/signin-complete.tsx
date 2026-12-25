@@ -56,7 +56,7 @@ function SignInCompletePage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-md px-6 py-12 sm:py-16">
+      <main className="mx-auto max-w-md px-4 py-10 sm:px-6 sm:py-16">
         <h1 className="text-3xl font-bold sm:text-4xl">Signing you in</h1>
         <div className={`mt-8 ${cardClass}`} role="status" aria-live="polite">
           {(phase === "checking" || phase === "signing-in") && (

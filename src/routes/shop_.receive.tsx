@@ -35,12 +35,12 @@ function ReceivePage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-2xl px-6 py-12 sm:py-16">
+      <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
         <Link
           to="/shop"
-          className="text-xs text-muted-foreground underline-offset-4 hover:text-accent hover:underline"
+          className="inline-flex items-center gap-1 py-2 text-sm text-muted-foreground underline-offset-4 hover:text-accent hover:underline"
         >
-          Back to your shop
+          <span aria-hidden="true">&larr;</span> Back to your shop
         </Link>
 
         {auth.status === "loading" && (

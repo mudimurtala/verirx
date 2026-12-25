@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/brand-logo";
 import { Github } from "lucide-react";
 
@@ -63,6 +64,11 @@ export function SiteFooter() {
               >
                 Memo program
               </a>
+            </li>
+            <li>
+              <Link to="/register" className="transition-colors hover:text-accent">
+                Original grant demo
+              </Link>
             </li>
           </ul>
         </div>

@@ -50,7 +50,7 @@ function SignInPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-md px-6 py-12 sm:py-16">
+      <main className="mx-auto max-w-md px-4 py-10 sm:px-6 sm:py-16">
         <h1 className="text-3xl font-bold sm:text-4xl">Shop sign in</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           For pharmacies and drug stores. We email you a sign-in link, so there's no password to

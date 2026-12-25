@@ -29,7 +29,7 @@ function ShopPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-2xl px-6 py-12 sm:py-16">
+      <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
         {auth.status === "loading" && <p className="text-sm text-muted-foreground">Loading...</p>}
 
         {auth.status === "signed-out" && (

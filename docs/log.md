@@ -11,6 +11,13 @@ The build is paused from Dec 24 to Dec 30 2026 while VeriRx is prepared as the c
 - After 2c: merge to `main` at the end of week 2 and test the camera on a phone, then week 3 (alerts and matching).
 - Grant deadline: 4 weeks from the day the first $500 lands (MLH email of Dec 23).
 
+## 2026-12-25 (MLH Fellowship prep, part 3: plainer README, layout pass)
+
+- README reworded so non-technical readers can follow it too: what NAFDAC, a recall and a PPMV are, a plain "How VeriRx solves it" section, plain descriptions for each file in the code tour, an explanation of tests and CI, and a short glossary. The starter template line was removed at Mudi's request; the stack line names shadcn/ui.
+- Layout pass on every page at 360px and 1440px with screenshots (signed-in screens checked with sample data). No sideways scrolling anywhere. Changes: more usable width on phones (page padding 16px instead of 24px on shop, receive, sign-in and demo pages), a larger "Back to your shop" link with an arrow.
+- Navigation now matches the recall direction: Home, For shops, Check a batch, with "Set up my shop" as the header button. The paused manufacturer page moved to the footer as "Original grant demo".
+- The "Check a batch" page is now honest about being the original demo: it explains it only covers demo batches on Solana devnet, offers two real demo batches to try (VRX-1910-AB in date, VRX-1880-AB expired), drops the "Scan QR" button that did nothing, and no longer says "Verified genuine" or tells people not to take a medicine whose batch isn't in the demo.
+
 ## 2026-12-25 (MLH Fellowship prep, part 2: README)
 
 - README rewritten for reviewers: the problem, an honest "working now / coming next" table, a ten-minute code tour of `src/core`, the rules and the receive flow, design decisions, testing, field notes from the five real packs, how to run it, and how it was built (Lovable starter for the first UI, AI pair programming, every change reviewed and tested). The personal story is kept and now explains the change of direction. The old grant demo video sits in a fold-out at the end.
