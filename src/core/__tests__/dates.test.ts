@@ -25,3 +25,25 @@ describe("parsePrintedDate with spaced separators and full month names", () => {
     expect(parsePrintedDate("13/2029")).toBeNull();
   });
 });
+
+// Typed on a phone number pad, with no slash (seen in the first phone test).
+describe("parsePrintedDate with digits only", () => {
+  it("reads month and year", () => {
+    expect(parsePrintedDate("102028")).toBe("2028-10-31");
+    expect(parsePrintedDate("1028")).toBe("2028-10-31");
+    expect(parsePrintedDate("022029")).toBe("2029-02-28");
+  });
+
+  it("reads day, month and year", () => {
+    expect(parsePrintedDate("17082029")).toBe("2029-08-17");
+    expect(parsePrintedDate("170829")).toBe("2029-08-17");
+    expect(parsePrintedDate("120429")).toBe("2029-04-12");
+  });
+
+  it("refuses digits that can't be a date", () => {
+    expect(parsePrintedDate("2029")).toBeNull();
+    expect(parsePrintedDate("132028")).toBeNull();
+    expect(parsePrintedDate("31022029")).toBeNull();
+    expect(parsePrintedDate("12345")).toBeNull();
+  });
+});

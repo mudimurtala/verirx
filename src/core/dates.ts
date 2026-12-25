@@ -86,6 +86,8 @@ function monthFromName(word: string): number | undefined {
  *   "17-8-29", "17/08/2029", "17.08.29"  day, month, year
  *   "MAR 2029", "Mar-29", "FEB - 2029"   month name (short or full) and year
  *   "2029-03", "2029-03-17"              ISO style
+ *   "1028", "102028", "17082029"         digits only, for phone number pads:
+ *                                        MMYY, MMYYYY (or DDMMYY), DDMMYYYY
  * Returns null when the text isn't a date we can read with confidence.
  */
 export function parsePrintedDate(raw: string): IsoDate | null {
@@ -95,6 +97,8 @@ export function parsePrintedDate(raw: string): IsoDate | null {
     .toUpperCase()
     .replace(/\s+/g, " ")
     .replace(/ ?([-/.]) ?/g, "$1");
+
+  if (/^\d{4,8}$/.test(text)) return parseDigitsOnly(text);
 
   let m = /^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/.exec(text);
   if (m) {
@@ -130,6 +134,34 @@ export function parsePrintedDate(raw: string): IsoDate | null {
   }
 
   return null;
+}
+
+/**
+ * Dates typed without separators, as people do on a number pad.
+ * 6 digits read as MMYYYY when that makes a month and a year in the 2000s
+ * ("102028" is October 2028), otherwise as DDMMYY ("170829" is 17 Aug 2029).
+ */
+function parseDigitsOnly(digits: string): IsoDate | null {
+  const n = (from: number, to: number) => Number(digits.slice(from, to));
+  const monthOnly = (year: number, month: number) =>
+    month >= 1 && month <= 12 ? toIsoDate(year, month, lastDayOfMonth(year, month)) : null;
+
+  switch (digits.length) {
+    case 4:
+      return monthOnly(expandYear(n(2, 4)), n(0, 2));
+    case 6: {
+      const year = n(2, 6);
+      if (year >= 2000 && year <= 2099) {
+        const asMonthYear = monthOnly(year, n(0, 2));
+        if (asMonthYear) return asMonthYear;
+      }
+      return toIsoDate(expandYear(n(4, 6)), n(2, 4), n(0, 2));
+    }
+    case 8:
+      return toIsoDate(n(4, 8), n(2, 4), n(0, 2));
+    default:
+      return null;
+  }
 }
 
 /** True if the pack has expired on the given day (defaults to today, UTC). */
