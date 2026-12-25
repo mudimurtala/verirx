@@ -56,17 +56,45 @@ const MONTHS: Record<string, number> = {
   DEC: 12,
 };
 
+const FULL_MONTHS = [
+  "JANUARY",
+  "FEBRUARY",
+  "MARCH",
+  "APRIL",
+  "MAY",
+  "JUNE",
+  "JULY",
+  "AUGUST",
+  "SEPTEMBER",
+  "OCTOBER",
+  "NOVEMBER",
+  "DECEMBER",
+];
+
+/** "FEB", "SEPT" or "FEBRUARY" to 2. Undefined for anything else. */
+function monthFromName(word: string): number | undefined {
+  const short = MONTHS[word];
+  if (short !== undefined) return short;
+  const index = FULL_MONTHS.indexOf(word);
+  return index === -1 ? undefined : index + 1;
+}
+
 /**
  * Reads dates as printed on Nigerian packs. Day comes before month.
  * Supported shapes:
  *   "03/2029", "3/29", "03-2029"         month and year (end of month)
  *   "17-8-29", "17/08/2029", "17.08.29"  day, month, year
- *   "MAR 2029", "Mar-29"                 month name and year
+ *   "MAR 2029", "Mar-29", "FEB - 2029"   month name (short or full) and year
  *   "2029-03", "2029-03-17"              ISO style
  * Returns null when the text isn't a date we can read with confidence.
  */
 export function parsePrintedDate(raw: string): IsoDate | null {
-  const text = raw.trim().toUpperCase().replace(/\s+/g, " ");
+  // Packs often space out the separator ("FEB - 2029", "03 / 2029").
+  const text = raw
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, " ")
+    .replace(/ ?([-/.]) ?/g, "$1");
 
   let m = /^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/.exec(text);
   if (m) {
@@ -92,9 +120,9 @@ export function parsePrintedDate(raw: string): IsoDate | null {
     return toIsoDate(year, month, lastDayOfMonth(year, month));
   }
 
-  m = /^([A-Z]{3,4})[ \-/.]?(\d{2}|\d{4})$/.exec(text);
+  m = /^([A-Z]{3,9})[ \-/.]?(\d{2}|\d{4})$/.exec(text);
   if (m) {
-    const month = MONTHS[m[1] ?? ""];
+    const month = monthFromName(m[1] ?? "");
     if (month === undefined) return null;
     const yearPart = m[2] ?? "";
     const year = yearPart.length === 2 ? expandYear(Number(yearPart)) : Number(yearPart);

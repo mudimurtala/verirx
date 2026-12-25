@@ -11,6 +11,11 @@ The build is paused from Dec 24 to Dec 30 2026 while VeriRx is prepared as the c
 - After 2c: merge to `main` at the end of week 2 and test the camera on a phone, then week 3 (alerts and matching).
 - Grant deadline: 4 weeks from the day the first $500 lands (MLH email of Dec 23).
 
+## 2026-12-25 (MLH Fellowship prep, part 2: README)
+
+- README rewritten for reviewers: the problem, an honest "working now / coming next" table, a ten-minute code tour of `src/core`, the rules and the receive flow, design decisions, testing, field notes from the five real packs, how to run it, and how it was built (Lovable starter for the first UI, AI pair programming, every change reviewed and tested). The personal story is kept and now explains the change of direction. The old grant demo video sits in a fold-out at the end.
+- Bug found while checking the README against the code: printed dates with a spaced dash, like Aceclomol's "FEB - 2029", were not read. `parsePrintedDate` now accepts spaced separators and full month names. 4 new tests (55 in total).
+
 ## 2026-12-24 (MLH Fellowship prep, part 1: tidy and CI)
 
 - Landing page rewritten for the recall direction, with an honest "Where VeriRx stands" section (working now and coming next) instead of the placeholder stats. The scrolling strip now lists what VeriRx reads (DataMatrix, barcodes, QR codes, printed details) instead of regulator names that implied endorsements.
